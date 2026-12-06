@@ -1,0 +1,8 @@
+{
+  "key.autohidejei.toggle_forced_show": "Show Item List",
+  "key.category.autohidejei.main": "Auto-Hide JEI",
+  "autohidejei.configuration.enabled": "Enabled",
+  "autohidejei.configuration.hide_bookmarks": "Hide Bookmarks",
+  "message.autohidejei.list_shown": "Item list shown",
+  "message.autohidejei.list_hidden": "Item list hidden"
+}

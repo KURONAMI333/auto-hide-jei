@@ -1,0 +1,31 @@
+package com.kuronami.autohidejei;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.Identifier;
+
+public final class ToggleKey {
+
+    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
+            Identifier.fromNamespaceAndPath("autohidejei", "main"));
+
+    private static final KeyMapping TOGGLE = new KeyMapping(
+            "key.autohidejei.toggle_forced_show",
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_F6,
+            CATEGORY);
+
+    private ToggleKey() {
+    }
+
+    static void register() {
+        KeyMappingHelper.registerKeyMapping(TOGGLE);
+    }
+
+    static void tick() {
+        while (TOGGLE.consumeClick()) {
+            ToggleFeedback.show(ClientSettings.toggleForcedShow());
+        }
+    }
+}
