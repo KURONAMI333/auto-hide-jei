@@ -3,6 +3,7 @@ package com.kuronami.autohidejei;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 
 public final class ToggleKey {
@@ -25,6 +26,10 @@ public final class ToggleKey {
 
     static void tick() {
         while (TOGGLE.consumeClick()) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft == null || minecraft.player == null) {
+                continue;
+            }
             ToggleFeedback.show(ClientSettings.toggleForcedShow());
         }
     }
