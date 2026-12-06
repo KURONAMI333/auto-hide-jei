@@ -53,7 +53,8 @@ processResources {
                 'mod_authors': mod_authors,
                 'mod_description': mod_description,
                 'mod_license': mod_license,
-                'jei_version': jei_version
+                'jei_version': jei_version,
+                'jei_min_version': jei_min_version
     }
     filesMatching('*.mixins.json') {
         expand 'mixin_require': rootProject.ext.mixin_require

@@ -14,8 +14,9 @@
   "mixins": ["autohidejei.mixins.json"],
   "depends": {
     "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
     "minecraft": "~26.3",
     "java": ">=25",
-    "jei": ">=${jei_version}"
+    "jei": ">=${jei_min_version}"
   }
 }
