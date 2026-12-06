@@ -46,6 +46,18 @@ public final class ToggleControl {
         screenKeyHeld = false;
     }
 
+    /**
+     * Clears the held state while no screen is open. The screen key release event never arrives
+     * when the screen closes, or the window loses focus, with the key still held; without this
+     * the next press inside a screen would be swallowed.
+     */
+    public static void clearHeldKeyWithoutScreen() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft != null && minecraft.gui.screen() == null) {
+            screenKeyHeld = false;
+        }
+    }
+
     private static boolean canToggle() {
         Minecraft minecraft = Minecraft.getInstance();
         return minecraft != null && minecraft.player != null;

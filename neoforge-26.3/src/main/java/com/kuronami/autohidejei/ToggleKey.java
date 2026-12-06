@@ -34,9 +34,13 @@ public final class ToggleKey {
      * inventory never reaches {@link KeyMapping#consumeClick()}. The {@code Pre} phase runs before
      * {@code Screen#keyPressed}, so a focused search field cannot swallow the key either.
      * {@link KeyMapping#matches} reads the current binding, so rebinding the key follows along.
+     *
+     * <p>{@link ScreenKeyGate} keeps the press out of screens that do not show JEI's list, and out
+     * of a focused text field when the key is rebound to a printable character.
      */
     static void onScreenKeyPressed(ScreenEvent.KeyPressed.Pre event) {
-        if (TOGGLE.matches(event.getKeyEvent())) {
+        if (TOGGLE.matches(event.getKeyEvent())
+                && ScreenKeyGate.allowsToggle(event.getScreen(), event.getKey())) {
             ToggleControl.onScreenKeyPress();
         }
     }
@@ -48,6 +52,7 @@ public final class ToggleKey {
     }
 
     static void tick() {
+        ToggleControl.clearHeldKeyWithoutScreen();
         while (TOGGLE.consumeClick()) {
             ToggleControl.toggleInGame();
         }
