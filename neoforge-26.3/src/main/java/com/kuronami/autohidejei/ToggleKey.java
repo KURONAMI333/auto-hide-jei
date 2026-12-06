@@ -2,10 +2,10 @@ package com.kuronami.autohidejei;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 
 public final class ToggleKey {
 
@@ -29,13 +29,27 @@ public final class ToggleKey {
         tick();
     }
 
+    /**
+     * Vanilla only calls {@link KeyMapping#click} while no screen is open, so a press in an open
+     * inventory never reaches {@link KeyMapping#consumeClick()}. The {@code Pre} phase runs before
+     * {@code Screen#keyPressed}, so a focused search field cannot swallow the key either.
+     * {@link KeyMapping#matches} reads the current binding, so rebinding the key follows along.
+     */
+    static void onScreenKeyPressed(ScreenEvent.KeyPressed.Pre event) {
+        if (TOGGLE.matches(event.getKeyEvent())) {
+            ToggleControl.onScreenKeyPress();
+        }
+    }
+
+    static void onScreenKeyReleased(ScreenEvent.KeyReleased.Pre event) {
+        if (TOGGLE.matches(event.getKeyEvent())) {
+            ToggleControl.onScreenKeyRelease();
+        }
+    }
+
     static void tick() {
         while (TOGGLE.consumeClick()) {
-            Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft == null || minecraft.player == null) {
-                continue;
-            }
-            ToggleFeedback.show(ClientSettings.toggleForcedShow());
+            ToggleControl.toggleInGame();
         }
     }
 }

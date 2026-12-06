@@ -1,9 +1,14 @@
 package com.kuronami.autohidejei;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.Identifier;
 
 public final class ToggleKey {
@@ -17,20 +22,35 @@ public final class ToggleKey {
             InputConstants.KEY_F6,
             CATEGORY);
 
+    /** Screens that already carry the key listeners. {@code AFTER_INIT} also runs on window resize. */
+    private static final Set<Screen> HOOKED_SCREENS =
+            Collections.newSetFromMap(new WeakHashMap<Screen, Boolean>());
+
     private ToggleKey() {
     }
 
     static void register() {
         KeyMappingHelper.registerKeyMapping(TOGGLE);
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (!HOOKED_SCREENS.add(screen)) {
+                return;
+            }
+            ScreenKeyboardEvents.afterKeyPress(screen).register((handledScreen, event) -> {
+                if (TOGGLE.matches(event)) {
+                    ToggleControl.onScreenKeyPress();
+                }
+            });
+            ScreenKeyboardEvents.afterKeyRelease(screen).register((handledScreen, event) -> {
+                if (TOGGLE.matches(event)) {
+                    ToggleControl.onScreenKeyRelease();
+                }
+            });
+        });
     }
 
     static void tick() {
         while (TOGGLE.consumeClick()) {
-            Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft == null || minecraft.player == null) {
-                continue;
-            }
-            ToggleFeedback.show(ClientSettings.toggleForcedShow());
+            ToggleControl.toggleInGame();
         }
     }
 }

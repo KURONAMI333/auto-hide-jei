@@ -13,5 +13,7 @@ public class AutoHideJEI {
         AutoHideJEIConfig.register(modBus, container);
         modBus.addListener(ToggleKey::register);
         NeoForge.EVENT_BUS.addListener(ToggleKey::onClientTick);
+        NeoForge.EVENT_BUS.addListener(ToggleKey::onScreenKeyPressed);
+        NeoForge.EVENT_BUS.addListener(ToggleKey::onScreenKeyReleased);
     }
 }
