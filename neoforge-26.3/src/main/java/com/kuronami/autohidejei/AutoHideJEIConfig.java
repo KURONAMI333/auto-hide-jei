@@ -31,7 +31,17 @@ public final class AutoHideJEIConfig {
         modBus.addListener(AutoHideJEIConfig::onConfigChanged);
     }
 
+    /**
+     * The CLIENT spec is the only config this mod owns, so a reload of another mod's config (or
+     * our own on world unload, when the config is going away) must not republish values.
+     */
     private static void onConfigChanged(ModConfigEvent event) {
+        if (event instanceof ModConfigEvent.Unloading) {
+            return;
+        }
+        if (event.getConfig().getSpec() != SPEC) {
+            return;
+        }
         sync();
     }
 
