@@ -31,8 +31,18 @@ public final class ScreenKeyGate {
         return !(isPrintableKey(key) && screen.getFocused() instanceof EditBox);
     }
 
-    /** GLFW keyboard codes 32 to 96 are the printable ASCII keys (space to grave accent). */
-    private static boolean isPrintableKey(int key) {
-        return key >= 32 && key <= 96;
+    /**
+     * Whether {@code key} types a character. Minecraft 26.3 reports keys as USB HID usage codes
+     * (the values SDL calls scancodes), not GLFW codes: letters and digits are 4 to 39, space and
+     * the punctuation keys 44 to 56, the keypad 84 to 99 and 103, the extra backslash key of ISO
+     * keyboards 100, and the Japanese and other international keys 135 to 139. F1 to F12 (58 to
+     * 69) and F13 to F24 (104 to 115) are not in any of these ranges.
+     */
+    static boolean isPrintableKey(int key) {
+        return (key >= 4 && key <= 39)
+                || (key >= 44 && key <= 56)
+                || (key >= 84 && key <= 100)
+                || key == 103
+                || (key >= 135 && key <= 139);
     }
 }
