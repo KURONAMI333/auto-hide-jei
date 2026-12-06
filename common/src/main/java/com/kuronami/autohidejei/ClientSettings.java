@@ -13,13 +13,13 @@ public final class ClientSettings {
      * checked (every tick while a screen is open), so a confirmed value older than this
      * means JEI has stopped asking and bookmarks should stay visible.
      */
-    private static final long SEARCH_BLANK_FRESH_MS = 2000L;
+    private static final long SEARCH_BLANK_FRESH_NANOS = 2_000_000_000L;
 
     private static volatile boolean enabled = true;
     private static volatile boolean hideBookmarks = false;
     private static volatile boolean forcedShow = false;
     private static volatile boolean searchBlank = false;
-    private static volatile long searchBlankSeenAtMillis = 0L;
+    private static volatile long searchBlankSeenAtNanos = 0L;
 
     private ClientSettings() {
     }
@@ -45,7 +45,7 @@ public final class ClientSettings {
      */
     public static void markFilterText(String filterText) {
         searchBlank = filterText != null && filterText.isBlank();
-        searchBlankSeenAtMillis = System.currentTimeMillis();
+        searchBlankSeenAtNanos = System.nanoTime();
     }
 
     public static boolean shouldHideIngredientList(String filterText) {
@@ -56,6 +56,6 @@ public final class ClientSettings {
         if (!enabled || !hideBookmarks || forcedShow || !searchBlank) {
             return false;
         }
-        return System.currentTimeMillis() - searchBlankSeenAtMillis <= SEARCH_BLANK_FRESH_MS;
+        return System.nanoTime() - searchBlankSeenAtNanos <= SEARCH_BLANK_FRESH_NANOS;
     }
 }
