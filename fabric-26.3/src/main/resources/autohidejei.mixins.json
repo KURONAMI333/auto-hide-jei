@@ -7,7 +7,8 @@
   "mixins": [],
   "client": [
     "IngredientListOverlayControllerMixin",
-    "BookmarkOverlayMixin"
+    "BookmarkOverlayMixin",
+    "KeyboardHandlerMixin"
   ],
   "server": [],
   "injectors": {
