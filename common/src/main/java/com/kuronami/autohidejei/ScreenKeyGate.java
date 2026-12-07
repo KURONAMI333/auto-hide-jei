@@ -1,7 +1,11 @@
 package com.kuronami.autohidejei;
 
+import java.util.List;
+import mezz.jei.api.runtime.IIngredientListOverlay;
+import mezz.jei.api.runtime.IJeiRuntime;
 import mezz.jei.gui.recipes.RecipesGui;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 
@@ -13,8 +17,15 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
  * kept to the screens that show the list: container screens and JEI's recipe screen.
  *
  * <p>When the key is rebound to a printable character, typing that character into a focused
- * text field must not toggle: the field is what the player is using. Function keys such as the
- * default F6 are never typed, so the default binding still toggles from JEI's search field.
+ * text field must not toggle: the field is what the player is using. The screen's focused
+ * widget alone does not cover the two search fields players actually type in. JEI's search
+ * field is not a screen child at all - JEI handles its input itself - so its focus comes
+ * from {@link IIngredientListOverlay#hasKeyboardFocus()} through the captured JEI runtime,
+ * and with no runtime captured it counts as unfocused. The creative inventory search field
+ * is a screen child, but selecting the search tab only sets the widget's own focused flag
+ * ({@code EditBox.setFocused}) without updating the screen's focused widget, so the
+ * children are scanned for a focused {@code EditBox} as well. Function keys such as the
+ * default F6 are never typed, so the default binding still toggles from either field.
  */
 public final class ScreenKeyGate {
 
@@ -28,7 +39,49 @@ public final class ScreenKeyGate {
         if (!(screen instanceof AbstractContainerScreen<?>) && !(screen instanceof RecipesGui)) {
             return false;
         }
-        return !(isPrintableKey(key) && screen.getFocused() instanceof EditBox);
+        return allowsToggle(
+                true, key, textFieldFocused(screen.getFocused(), screen.children(), JeiRuntimeCapturer.runtime()));
+    }
+
+    /** The gate with its inputs already resolved, so tests can feed fake focus states in. */
+    static boolean allowsToggle(boolean eligibleScreen, int key, boolean textFieldFocused) {
+        return eligibleScreen && !(isPrintableKey(key) && textFieldFocused);
+    }
+
+    static boolean textFieldFocused(
+            GuiEventListener focused, List<? extends GuiEventListener> children, IJeiRuntime jeiRuntime) {
+        return focused instanceof EditBox || childTextFieldFocused(children) || jeiSearchFocused(jeiRuntime);
+    }
+
+    /**
+     * Whether any child text field carries focus itself. The creative inventory search field
+     * is focused this way: the widget flag is set while the screen's focused widget stays
+     * unset, so {@code screen.getFocused()} never shows it.
+     */
+    static boolean childTextFieldFocused(List<? extends GuiEventListener> children) {
+        if (children == null) {
+            return false;
+        }
+        for (GuiEventListener child : children) {
+            if (child instanceof EditBox editBox && editBox.isFocused()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether JEI's search field has keyboard focus, or false when JEI's runtime is unavailable. */
+    static boolean jeiSearchFocused(IJeiRuntime runtime) {
+        if (runtime == null) {
+            return false;
+        }
+        try {
+            IIngredientListOverlay overlay = runtime.getIngredientListOverlay();
+            return overlay != null && overlay.hasKeyboardFocus();
+        } catch (RuntimeException ignored) {
+            // A runtime that cannot hand over its overlay must not break key handling.
+            return false;
+        }
     }
 
     /**
