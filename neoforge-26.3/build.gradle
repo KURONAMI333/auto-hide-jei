@@ -63,6 +63,12 @@ tasks.named('test', Test) {
     useJUnitPlatform()
 }
 
+// The focus tests fake JEI's overlay and a creative search EditBox, so the test
+// source set needs the main Minecraft/JEI classpath (JEI is compileOnly here).
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+
 def mixinRequireFile = file('mixin-require.txt')
 ext.mixin_require = (mixinRequireFile.exists() ? mixinRequireFile : file('../mixin-require.txt')).text.trim()
 
