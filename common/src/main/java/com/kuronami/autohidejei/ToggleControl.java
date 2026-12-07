@@ -1,5 +1,6 @@
 package com.kuronami.autohidejei;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 
 /**
@@ -18,6 +19,13 @@ public final class ToggleControl {
      */
     private static boolean screenKeyHeld;
 
+    /**
+     * The physical key code of the held press, as reported with the screen key event - the
+     * same value {@link InputConstants#isKeyDown(int)} indexes the keyboard state with.
+     * -1 while no press is held.
+     */
+    private static int screenKeyHeldCode = -1;
+
     private ToggleControl() {
     }
 
@@ -29,12 +37,17 @@ public final class ToggleControl {
         ToggleFeedback.show(ClientSettings.toggleForcedShow());
     }
 
-    /** Handles one press of the toggle key while a screen is open, without the action bar line. */
-    public static void onScreenKeyPress() {
+    /**
+     * Handles one press of the toggle key while a screen is open, without the action bar line.
+     * {@code key} is the physical key code reported with the press, remembered so a release
+     * that never arrives as an event can still be noticed on a later tick.
+     */
+    public static void onScreenKeyPress(int key) {
         if (screenKeyHeld) {
             return;
         }
         screenKeyHeld = true;
+        screenKeyHeldCode = key;
         if (!canToggle()) {
             return;
         }
@@ -44,6 +57,7 @@ public final class ToggleControl {
     /** Clears the held state so the next press toggles again. */
     public static void onScreenKeyRelease() {
         screenKeyHeld = false;
+        screenKeyHeldCode = -1;
     }
 
     /**
@@ -55,6 +69,29 @@ public final class ToggleControl {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft != null && minecraft.gui.screen() == null) {
             screenKeyHeld = false;
+            screenKeyHeldCode = -1;
+        }
+    }
+
+    /**
+     * Clears the held state once the key is physically up, even while a screen is open. The
+     * release event never arrives when the key is released in the same tick the screen
+     * changes under it, and the no-screen clear above cannot fire then either; without this
+     * the next press inside a screen would be swallowed as a repeat.
+     */
+    public static void clearHeldKeyIfReleased() {
+        if (!screenKeyHeld || screenKeyHeldCode < 0) {
+            return;
+        }
+        final boolean keyDown;
+        try {
+            keyDown = InputConstants.isKeyDown(screenKeyHeldCode);
+        } catch (RuntimeException ignored) {
+            return;
+        }
+        if (!keyDown) {
+            screenKeyHeld = false;
+            screenKeyHeldCode = -1;
         }
     }
 

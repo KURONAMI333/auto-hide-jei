@@ -37,7 +37,7 @@ public final class ToggleKey {
             }
             ScreenKeyboardEvents.afterKeyPress(screen).register((handledScreen, event) -> {
                 if (TOGGLE.matches(event) && ScreenKeyGate.allowsToggle(handledScreen, event.key())) {
-                    ToggleControl.onScreenKeyPress();
+                    ToggleControl.onScreenKeyPress(event.key());
                 }
             });
             ScreenKeyboardEvents.afterKeyRelease(screen).register((handledScreen, event) -> {
@@ -50,6 +50,7 @@ public final class ToggleKey {
 
     static void tick() {
         ToggleControl.clearHeldKeyWithoutScreen();
+        ToggleControl.clearHeldKeyIfReleased();
         while (TOGGLE.consumeClick()) {
             ToggleControl.toggleInGame();
         }

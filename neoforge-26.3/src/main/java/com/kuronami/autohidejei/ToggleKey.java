@@ -36,12 +36,13 @@ public final class ToggleKey {
      * {@link KeyMapping#matches} reads the current binding, so rebinding the key follows along.
      *
      * <p>{@link ScreenKeyGate} keeps the press out of screens that do not show JEI's list, and out
-     * of a focused text field when the key is rebound to a printable character.
+     * of a focused text field - JEI's search field and the creative inventory search field
+     * included - when the key is rebound to a printable character.
      */
     static void onScreenKeyPressed(ScreenEvent.KeyPressed.Pre event) {
         if (TOGGLE.matches(event.getKeyEvent())
                 && ScreenKeyGate.allowsToggle(event.getScreen(), event.getKey())) {
-            ToggleControl.onScreenKeyPress();
+            ToggleControl.onScreenKeyPress(event.getKey());
         }
     }
 
@@ -53,6 +54,7 @@ public final class ToggleKey {
 
     static void tick() {
         ToggleControl.clearHeldKeyWithoutScreen();
+        ToggleControl.clearHeldKeyIfReleased();
         while (TOGGLE.consumeClick()) {
             ToggleControl.toggleInGame();
         }
