@@ -19,6 +19,10 @@ final class HookCheck {
         return calls(bookmarkOverlay, "isListDisplayed", "autohidejei$hideBookmarksWhenNotSearching");
     }
 
+    static boolean keyboardHookPresent(ClassNode keyboardHandler) {
+        return calls(keyboardHandler, "keyPress", "autohidejei$onKeyPress");
+    }
+
     private static boolean calls(ClassNode targetClass, String methodName, String handlerName) {
         for (MethodNode method : targetClass.methods) {
             if (!method.name.equals(methodName)) {

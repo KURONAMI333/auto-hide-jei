@@ -10,10 +10,10 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Release builds use defaultRequire 0, so an injector that no longer matches JEI is skipped
- * silently. This plugin only reports that case in the log; JEI then shows its lists exactly
- * as its own settings say, and the bookmark search tracker stays unconfirmed, which keeps
- * bookmarks visible as well.
+ * Release builds use defaultRequire 0, so an injector that no longer matches its target is
+ * skipped silently. This plugin only reports that case in the log; JEI then shows its lists
+ * exactly as its own settings say, the bookmark search tracker stays unconfirmed (which keeps
+ * bookmarks visible as well), and on Fabric the toggle key stops working inside screens.
  */
 public final class AutoHideJEIMixinPlugin implements IMixinConfigPlugin {
 
@@ -55,6 +55,10 @@ public final class AutoHideJEIMixinPlugin implements IMixinConfigPlugin {
         } else if (mixinClassName.endsWith(".BookmarkOverlayMixin")) {
             if (!HookCheck.bookmarkHookPresent(targetClass)) {
                 LOGGER.warn("JEI's BookmarkOverlay changed; bookmarks are left as JEI shows them.");
+            }
+        } else if (mixinClassName.endsWith(".KeyboardHandlerMixin")) {
+            if (!HookCheck.keyboardHookPresent(targetClass)) {
+                LOGGER.warn("Minecraft's KeyboardHandler changed; the toggle key only works outside screens.");
             }
         }
     }
