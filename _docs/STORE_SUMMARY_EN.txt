@@ -1,0 +1,1 @@
+Hide JEI's item list until you type in the search bar, with one key to keep it on screen.
