@@ -1,3 +1,6 @@
 build/
 .gradle/
 run/
+
+# client logs from local runs
+logs/
