@@ -100,6 +100,14 @@ class ScreenKeyGateTest {
     }
 
     @Test
+    void overlayOrDebugModifierBlocksThePressContext() {
+        assertTrue(ScreenKeyGate.pressContextAllowed(false, false), "plain press in a screen");
+        assertFalse(ScreenKeyGate.pressContextAllowed(true, false), "overlay covering the screen");
+        assertFalse(ScreenKeyGate.pressContextAllowed(false, true), "debug modifier (F3) held");
+        assertFalse(ScreenKeyGate.pressContextAllowed(true, true), "both");
+    }
+
+    @Test
     void withoutAJeiRuntimeItsSearchFieldCountsAsUnfocused() {
         assertFalse(ScreenKeyGate.jeiSearchFocused(null));
         assertFalse(ScreenKeyGate.jeiSearchFocused(fakeJeiRuntime(false)));

@@ -48,6 +48,16 @@ public final class ScreenKeyGate {
         return eligibleScreen && !(isPrintableKey(key) && textFieldFocused);
     }
 
+    /**
+     * Whether the game's input context lets a screen key press through at all. An overlay on
+     * top of the screen (for example the resource reload overlay) owns the keyboard, and the
+     * debug modifier (F3 by default) turns the press into a debug key combination, so a press
+     * arriving in either state is not the player's toggle press.
+     */
+    static boolean pressContextAllowed(boolean overlayPresent, boolean debugModifierDown) {
+        return !overlayPresent && !debugModifierDown;
+    }
+
     static boolean textFieldFocused(
             GuiEventListener focused, List<? extends GuiEventListener> children, IJeiRuntime jeiRuntime) {
         return focused instanceof EditBox || childTextFieldFocused(children) || jeiSearchFocused(jeiRuntime);
