@@ -10,6 +10,7 @@
 
 | Minecraft | NeoForge | Fabric |
 |---|:---:|:---:|
+| 26.4 / 26.4.1 | ✅ | ✅ |
 | 26.3 | ✅ | ✅ |
 
 Requires JEI. Client side only.
@@ -23,7 +24,7 @@ Requires JEI. Client side only.
 
 ## Building from source
 
-`neoforge-26.3/` and `fabric-26.3/` are separate Gradle builds that share the Java sources in `common/`. Run the `build` task in the directory for the loader you want; jars are written to that directory's `build/libs/`.
+`neoforge-26.4/`, `fabric-26.4/`, `neoforge-26.3/` and `fabric-26.3/` are separate Gradle builds that share the Java sources in `common/`. Run the `build` task in the directory for the loader and Minecraft version you want; jars are written to that directory's `build/libs/`.
 
 `mixin-require.txt` sets whether a missing JEI hook is fatal (`1`) or skipped with plain JEI behaviour (`0`, used for released jars).
 
